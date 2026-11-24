@@ -20,7 +20,7 @@ import json
 import pathlib
 import sys
 
-EVALS = pathlib.Path(__file__).resolve().parent.parent / "skills" / "running-coach" / "evals"
+EVALS = pathlib.Path(__file__).resolve().parent.parent / "skills" / "icu-running-coach" / "evals"
 STAGES = ("route", "script", "answer", "conduct")
 
 

@@ -3,6 +3,23 @@
 All notable changes. Versions follow semver; installed copies update when the version in
 `.claude-plugin/plugin.json` changes.
 
+## 1.0.0
+
+intervals.icu fork of v0.17.1. The coaching logic, rules and scripts are unchanged; the data layer
+moves from TrainingPeaks and Strava to intervals.icu.
+
+- **Data source**: the runner's intervals.icu connector (`icu_` tools), which works in every
+  Claude app. intervals.icu receives Garmin activities and wellness through Garmin's own sync.
+  New `references/intervals.md`.
+- **Workouts to the watch**: `icu_workout.py` turns the same session spec into intervals.icu
+  workout text with absolute pace targets; intervals.icu sends planned workouts to Garmin Connect.
+- **Converters**: `icu_io.py` turns connector results into the inputs `readiness.py`,
+  `check_week.py`, `history_summary.py`, `analyze_session.py` and `forecast.py` already read.
+- **Storage**: profile, season plan and the pain and illness diary are intervals.icu notes.
+- **Removed**: TrainingPeaks and Strava instructions and `tp_structure.py`, kept for reference in
+  `docs/archive/` with a summary of the TrainingPeaks integration.
+- Skill and plugin renamed to `icu-running-coach`.
+
 ## 0.17.1
 
 - **Every run goes to TrainingPeaks structured, not as text.** The rule that easy and long runs

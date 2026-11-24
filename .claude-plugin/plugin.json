@@ -1,21 +1,19 @@
 {
-  "name": "running-coach",
-  "displayName": "Running Coach",
-  "version": "0.17.1",
-  "description": "Running coach for Claude: onboarding, weekly and season plans, HRV readiness check-ins, session analysis, reviews, strength and race-day plans, with research-backed load rules. Works with TrainingPeaks, Strava or manual input.",
+  "name": "icu-running-coach",
+  "displayName": "Running Coach (intervals.icu)",
+  "version": "1.0.0",
+  "description": "Running coach for Claude, working from intervals.icu (Garmin data in, structured workouts out to the watch): onboarding, weekly and season plans, HRV readiness check-ins, session analysis, reviews, strength and race-day plans, with research-backed load rules. Fork of tomasstankovic/running-coach.",
   "icon": "./assets/logo.svg",
   "author": {
-    "name": "Tomas Stankovic",
+    "name": "Tomas Stankovic (original); intervals.icu fork",
     "url": "https://tomasstankovic.dev"
   },
-  "homepage": "https://github.com/tomasstankovic/running-coach",
-  "repository": "https://github.com/tomasstankovic/running-coach",
   "license": "MIT",
   "keywords": [
     "running",
     "training-plan",
-    "trainingpeaks",
-    "strava",
+    "intervals.icu",
+    "garmin",
     "marathon",
     "coach",
     "hrv"

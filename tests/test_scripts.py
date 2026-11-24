@@ -14,12 +14,13 @@ import tempfile
 import unittest
 from datetime import date, timedelta
 
-SCRIPTS = pathlib.Path(__file__).resolve().parent.parent / "skills" / "running-coach" / "scripts"
+SCRIPTS = pathlib.Path(__file__).resolve().parent.parent / "skills" / "icu-running-coach" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 import paces  # noqa: E402
 import season_plan  # noqa: E402
-import tp_structure  # noqa: E402
+import icu_io  # noqa: E402,F401
+import icu_workout  # noqa: E402
 
 
 def run(script, *args, expect_ok=True):
@@ -260,73 +261,93 @@ class Readiness(TempDir):
         self.assertIn("not judged", out)
 
 
-class TpStructure(unittest.TestCase):
-    def test_km_workout_totals_and_units(self):
-        spec = {"threshold_pace": "4:10", "unit": "km", "metric": "pace", "steps": [
-            {"name": "WU", "km": 2.5, "pct": [68, 76], "class": "warmUp", "pace": "6:00"},
-            {"repeat": 5, "steps": [{"name": "1 km", "km": 1, "pct": [102, 104]},
-                                    {"name": "jog", "seconds": 120, "pct": [55, 66], "class": "rest", "pace": "6:40"}]},
-            {"name": "CD", "km": 1.5, "pct": [62, 70], "class": "coolDown", "pace": "6:10"}]}
-        out = tp_structure.build(spec)
-        sw = out["structured_workout"]
-        self.assertEqual(sw["primaryLengthMetric"], "distance")
-        self.assertEqual(sw["structure"][1]["steps"][0]["length"], {"value": 1000, "unit": "meter"})
-        self.assertEqual(out["distance_km"], 10.5)
-        self.assertEqual(out["duration_minutes"], 54)
-        self.assertEqual(sw["structure"][-1]["end"], 10500)
-
-    def test_steps_keep_their_own_unit(self):
-        spec = {"threshold_pace": "4:10", "unit": "km", "metric": "pace", "steps": [
+class IcuWorkout(unittest.TestCase):
+    def spec(self):
+        return {"threshold_pace": "4:10", "unit": "km", "metric": "pace", "steps": [
             {"name": "WU 12 min", "minutes": 12, "pct": [68, 76], "class": "warmUp", "pace": "6:00"},
-            {"repeat": 3, "steps": [{"name": "stride", "seconds": 20, "pct": [115, 125], "class": "warmUp"},
-                                    {"name": "jog", "seconds": 40, "pct": [55, 66], "class": "warmUp", "pace": "6:40"}]},
             {"repeat": 6, "steps": [{"name": "1 km", "km": 1, "pct": [98, 100]},
                                     {"name": "jog 75 s", "seconds": 75, "pct": [55, 66], "class": "rest", "pace": "6:40"}]},
             {"name": "CD 2 km", "km": 2, "pct": [62, 70], "class": "coolDown", "pace": "6:10"}]}
-        out = tp_structure.build(spec)
-        sw = out["structured_workout"]
-        units = [[s["length"] for s in block["steps"]] for block in sw["structure"]]
-        self.assertEqual(units, [
-            [{"value": 720, "unit": "second"}],
-            [{"value": 20, "unit": "second"}, {"value": 40, "unit": "second"}],
-            [{"value": 1000, "unit": "meter"}, {"value": 75, "unit": "second"}],
-            [{"value": 2000, "unit": "meter"}]])
-        self.assertEqual(sw["primaryLengthMetric"], "distance")
-        self.assertEqual(out["duration_minutes"], 60)
-        self.assertEqual(out["distance_km"], 11.7)
-        self.assertEqual(sw["polyline"][-1][0], 1.0)
-        # a time-primary workout keeps the 1 km reps in metres too
-        spec["unit"] = "time"
-        sw = tp_structure.build(spec)["structured_workout"]
-        self.assertEqual(sw["structure"][2]["steps"][0]["length"], {"value": 1000, "unit": "meter"})
-        self.assertEqual(sw["primaryLengthMetric"], "duration")
-        self.assertEqual(sw["structure"][-1]["end"], 3608)
 
-    def test_week_gives_every_run_a_structure(self):
-        week = {"threshold_pace": "4:15", "unit": "km", "metric": "pace", "sessions": [
-            {"date": "2026-11-17", "title": "Easy 7 km + strides", "description": "d", "steps": [
+    def test_text_keeps_each_steps_unit_and_absolute_paces(self):
+        out = icu_workout.build(self.spec())
+        self.assertEqual(out["workout_text"].split("\n\n"), [
+            "Warmup\n- 12m 5:29-6:08/km Pace",
+            "Main Set 6x\n- 1km 4:10-4:15/km Pace\n- 75s 6:19-7:35/km Pace",
+            "Cooldown\n- 2km 5:57-6:43/km Pace"])
+        self.assertEqual(out["steps"], 14)
+        self.assertEqual(out["distance_km"], 11.1)
+        self.assertEqual(round(out["moving_time_s"] / 60), 57)
+
+    def test_percent_and_hr_targets(self):
+        out = icu_workout.build(self.spec(), targets="percent")
+        self.assertIn("- 1km 98-100% Pace", out["workout_text"])
+        hr = icu_workout.build({"metric": "hr", "unit": "time",
+                                "steps": [{"name": "easy", "minutes": 60, "pct": [75, 83]}]})
+        self.assertEqual(hr["workout_text"], "- 60m 75-83% LTHR")
+
+    def test_week_gives_every_run_steps_and_keeps_prose_apart(self):
+        week = {"threshold_pace": "4:15", "sessions": [
+            {"date": "2026-11-17", "title": "Easy 7 km + strides", "description": "Relaxed.", "steps": [
                 {"name": "Easy", "minutes": 35, "pct": [67, 72], "pace": "6:05"},
                 {"repeat": 6, "steps": [{"name": "stride", "seconds": 20, "pct": [110, 115]},
-                                        {"name": "jog", "seconds": 70, "pct": [55, 66], "class": "rest", "pace": "6:40"}]}]},
-            {"date": "2026-11-18", "title": "Easy 6 km", "unit": "time", "steps": [
-                {"name": "Easy 6 km", "km": 6, "pct": [67, 72], "pace": "6:05"}]}]}
-        out = tp_structure.build_week(week)["workouts"]
-        self.assertEqual([w["date"] for w in out], ["2026-11-17", "2026-11-18"])
-        self.assertEqual(out[0]["sport"], "Run")
-        self.assertEqual(tp_structure.count_steps(out[0]["structured_workout"]), 13)
-        self.assertEqual(out[1]["structured_workout"]["primaryLengthMetric"], "duration")
-        self.assertEqual(out[1]["distance_km"], 6.0)
-        self.assertIn("steps", out[1]["structure"])
+                                        {"name": "jog", "seconds": 70, "pct": [55, 66], "class": "rest", "pace": "6:40"}]}]}]}
+        w = icu_workout.build_week(week)["workouts"][0]
+        self.assertEqual((w["type"], w["name"], w["steps"]), ("Run", "Easy 7 km + strides", 13))
+        self.assertTrue(w["description"].startswith("Relaxed.\n\n- 35m "))
 
     def test_week_refuses_a_run_without_steps(self):
         week = {"threshold_pace": "4:15", "sessions": [{"date": "2026-11-21", "title": "Easy 5 km"}]}
-        with self.assertRaisesRegex(ValueError, "no steps"):
-            tp_structure.build_week(week)
+        with self.assertRaisesRegex(ValueError, "needs steps"):
+            icu_workout.build_week(week)
 
-    def test_hr_workout_needs_pace_for_km(self):
-        with self.assertRaises(ValueError):
-            tp_structure.build({"unit": "km", "metric": "hr",
-                                "steps": [{"name": "easy", "minutes": 60, "pct": [75, 83]}]})
+    def test_prose_that_looks_like_steps_is_refused(self):
+        week = {"threshold_pace": "4:15", "sessions": [{"date": "2026-11-21", "title": "T", "description": "Main 3x",
+                                                        "steps": [{"name": "e", "km": 5, "pct": [65, 72]}]}]}
+        with self.assertRaisesRegex(ValueError, "workout steps"):
+            icu_workout.build_week(week)
+
+
+class IcuIO(TempDir):
+    def test_wellness_feeds_readiness(self):
+        days = [{"date": (date(2026, 9, 1) + timedelta(i)).isoformat(), "hrv": 55 + (i % 3),
+                 "resting_hr": 48, "sleep_s": 26000} for i in range(60)]
+        rows = json.loads(run("icu_io.py", "wellness", self.write("w.json", {"days": days})).stdout)
+        self.assertEqual(rows[0], {"date": "2026-09-01", "hrv": 55.0, "rhr": 48.0, "sleep_h": 7.22})
+        out = run("readiness.py", self.write("m.json", rows), "--date", "2026-10-30").stdout
+        self.assertIn("GREEN", out)
+
+    def test_intervals_feed_the_session_analysis(self):
+        ivs, t = [{"type": "WARMUP", "start_s": 0, "end_s": 900, "moving_s": 900, "distance_m": 2500,
+                   "avg_speed": 2.78, "avg_hr": 130, "max_hr": 140}], 900
+        for k in range(5):
+            ivs.append({"type": "WORK", "start_s": t, "end_s": t + 246, "moving_s": 246, "distance_m": 1000,
+                        "avg_speed": 1000 / 246, "avg_hr": 163 + k, "max_hr": 170 + k})
+            t += 246
+            ivs.append({"type": "RECOVERY", "start_s": t, "end_s": t + 120, "moving_s": 120, "distance_m": 300,
+                        "avg_speed": 2.5, "avg_hr": 140, "max_hr": 160, "min_hr": 125})
+            t += 120
+        act = self.write("a.json", {"activity": {"moving_s": t, "distance_m": 9000, "avg_hr": 150}, "intervals": ivs})
+        data = run("icu_io.py", "analysis", act).stdout
+        out = run("analyze_session.py", self.write("an.json", json.loads(data)), "--lthr", 174).stdout
+        self.assertIn("Structured session: 5 reps in 1 kind", out)
+
+    def test_fitness_and_weeks_feed_the_history_summary(self):
+        days = [{"date": (date(2026, 9, 1) + timedelta(i)).isoformat(), "ctl": 40 + i / 5, "atl": 42, "form": -2}
+                for i in range(70)]
+        acts = [{"date": (date(2026, 9, 1) + timedelta(i)).isoformat() + "T06:00:00", "type": "Run",
+                 "distance_m": 10000, "moving_s": 3000, "load": 60} for i in range(0, 70, 2)]
+        fit = run("icu_io.py", "fitness", self.write("f.json", {"days": days}),
+                  "--activities", self.write("a.json", {"activities": acts})).stdout
+        out = run("history_summary.py", "--fitness", self.write("fit.json", json.loads(fit))).stdout
+        self.assertIn("Peak fitness: CTL", out)
+        weeks = run("icu_io.py", "weeks", self.write("a2.json", {"activities": acts})).stdout
+        self.assertEqual(json.loads(weeks)[0]["km"], 30.0)
+
+    def test_peaks_become_effort_results(self):
+        out = json.loads(run("icu_io.py", "peaks", self.write("p.json", {"efforts": [
+            {"distance_m": 5000, "time_s": 1250, "date": "2026-11-02"}]})).stdout)
+        self.assertEqual(out, [{"date": "2026-11-02", "km": 5.0, "time": "20:50", "kind": "effort"}])
 
 
 def session(*steps):

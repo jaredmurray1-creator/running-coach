@@ -32,7 +32,7 @@ import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SKILL = ROOT / "skills" / "running-coach"
+SKILL = ROOT / "skills" / "icu-running-coach"
 SCRIPTS = SKILL / "scripts"
 EVALS = SKILL / "evals"
 

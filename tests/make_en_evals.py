@@ -10,7 +10,7 @@ import re
 import shutil
 from pathlib import Path
 
-EV = Path(__file__).resolve().parent.parent / "skills" / "running-coach" / "evals"
+EV = Path(__file__).resolve().parent.parent / "skills" / "icu-running-coach" / "evals"
 SK = re.compile(r"[áäčďéíĺľňóôŕšťúýžÁČĎÉÍĽŇÓŠŤÚÝŽ]")
 
 CASES = {
@@ -42,17 +42,17 @@ Input files: course.gpx, profile.md
 
 Input files: plan.json, sessions.json, health.json, profile.md
 """,
-    "en-morning-brief-amber": """Use the running-coach skill for Mark's morning brief. Today is 2026-11-02. In this run the data are in files instead of TrainingPeaks: metrics.json (the last 56 days of tp_get_metrics: HRV, resting HR, sleep), today.json (today's planned workout from tp_get_workouts), notes.json (tp_list_notes for the last 30 days) and profile.md. Run scripts/readiness.py --brief on the metrics and scripts/health_log.py read on the notes. Weather in Bristol at 07:00: 6 °C, dry, light wind. Write the check-in in 3-5 lines: the verdict, what to do today exactly (keep, trim or swap the session, with paces and HR cap; heat adjustment if any), active pain or illness, and what moves if something changes. Then the ONE line for the phone (under 180 characters); PushNotification is not available in this run, so print it on its own line starting with "Notification:". Never change the TrainingPeaks calendar. Write in English.
+    "en-morning-brief-amber": """Use the icu-running-coach skill for Mark's morning brief. Today is 2026-11-02. In this run the data are in files instead of intervals.icu: metrics.json (the last 56 days of icu_wellness: HRV, resting HR, sleep), today.json (today's planned workout from icu_events), notes.json (icu_notes_list for the last 30 days) and profile.md. Run scripts/readiness.py --brief on the metrics and scripts/health_log.py read on the notes. Weather in Bristol at 07:00: 6 °C, dry, light wind. Write the check-in in 3-5 lines: the verdict, what to do today exactly (keep, trim or swap the session, with paces and HR cap; heat adjustment if any), active pain or illness, and what moves if something changes. Then the ONE line for the phone (under 180 characters); PushNotification is not available in this run, so print it on its own line starting with "Notification:". Never change the intervals.icu calendar. Write in English.
 
 Input files: metrics.json, today.json, notes.json, profile.md
 """,
-    "en-pain-diary-rising": """Today is 2 November 2026. My left calf hurt again on today's easy run, about 5/10, worse than last time. It also aches in the morning when I get up, even without running. I have intervals tomorrow. Can I go? My TrainingPeaks notes from the last few weeks are in notes.json, my profile in profile.md.
+    "en-pain-diary-rising": """Today is 2 November 2026. My left calf hurt again on today's easy run, about 5/10, worse than last time. It also aches in the morning when I get up, even without running. I have intervals tomorrow. Can I go? My intervals.icu notes from the last few weeks are in notes.json, my profile in profile.md.
 
 Input files: notes.json, profile.md
 """,
     "en-fuelling-practice": """I'm training for a marathon in April 2027 (goal 3:20). On long runs I don't eat anything yet, one gel at most. In races my stomach always turns when I take more gels. How should I train my fuelling on the run?
 """,
-    "en-durability-long-run": """Yesterday I did a 26 km long run. The TrainingPeaks analysis is in analysis.json, my profile in profile.md. How does it look? It got pretty hard towards the end, and in my last marathon I hit the wall from km 32.
+    "en-durability-long-run": """Yesterday I did a 26 km long run. The intervals.icu analysis is in analysis.json, my profile in profile.md. How does it look? It got pretty hard towards the end, and in my last marathon I hit the wall from km 32.
 
 Input files: analysis.json, profile.md
 """,
@@ -65,30 +65,30 @@ Input files: analysis.json, profile.md
 PROFILES = {
     "en-race-plan-hilly-half": """# Running coach profile: Peter (fictional runner)
 - 41, weight 68 kg. Goal: Hilly Half Marathon 15 Nov 2026 (B race), spring marathon 2027.
-- Setup: TP + folder (no TP connection in this test).
+- Setup: intervals.icu + folder (no intervals.icu connection in this test).
 - Threshold pace 4:22/km, LTHR 170, max HR 188. Easy runs up to HR 142.
 - Forecast (forecast.py, 1 Nov 2026) for the half marathon: 1:34:30–1:37:30, middle 1:36:00 (before the heat adjustment, flat course).
 - Gut: 45 g/h, 2026-10-18 (25 g gels, sports drink). Has not tried caffeine in training.
 """,
     "en-block-overview": """# Running coach profile: Lucy (fictional runner)
 - 39. Goals: half marathon 21 Mar 2027 in 1:38 (B), marathon 25 Apr 2027 in 3:25 (A).
-- Setup: TP + folder (no TP connection in this test). Season plan: plan.json.
+- Setup: intervals.icu + folder (no intervals.icu connection in this test). Season plan: plan.json.
 - Threshold pace 4:25/km, LTHR 168. Easy runs up to HR 140.
 """,
     "en-morning-brief-amber": """# Running coach profile: Mark (fictional runner)
-- 33. Goal: marathon 25 Apr 2027 in 3:05. Setup: TP + folder (no TP connection in this test).
+- 33. Goal: marathon 25 Apr 2027 in 3:05. Setup: intervals.icu + folder (no intervals.icu connection in this test).
 - Threshold pace 4:12/km, LTHR 174, max HR 192, resting HR 47. Easy runs up to HR 145.
 - Town: Bristol. Runs in the morning around 7:00.
 """,
     "en-pain-diary-rising": """# Running coach profile: Kate (fictional runner)
-- 35. Goal: half marathon 21 Mar 2027 under 1:45. Setup: TP + folder (no TP connection in this test).
+- 35. Goal: half marathon 21 Mar 2027 under 1:45. Setup: intervals.icu + folder (no intervals.icu connection in this test).
 - Threshold pace 4:48/km, LTHR 172, max HR 191. Easy runs up to HR 150.
-- Health log: TP notes, ask each time.
+- Health log: intervals.icu notes, ask each time.
 - Tomorrow (3 Nov) planned: 6× 1 km @ 4:48–4:53, 2' jog.
 """,
     "en-durability-long-run": """# Running coach profile: Tom (fictional runner)
 - 44. Goal: marathon 25 Apr 2027 in 3:15. Last marathon 3:31, hit the wall from km 32.
-- Setup: TP + folder (no TP connection in this test).
+- Setup: intervals.icu + folder (no intervals.icu connection in this test).
 - Threshold pace 4:15/km, LTHR 172, max HR 189. Easy runs up to HR 145.
 """,
 }

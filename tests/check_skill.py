@@ -10,7 +10,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SKILL = ROOT / "skills" / "running-coach"
+SKILL = ROOT / "skills" / "icu-running-coach"
 DESCRIPTION_MAX = 1024        # Agent Skills limit; longer descriptions get cut off in claude.ai
 NAME_RE = re.compile(r"^[a-z0-9-]{1,64}$")
 failures = []
