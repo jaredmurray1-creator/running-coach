@@ -53,6 +53,9 @@ than elites, who lose ~1–3 %) [S39]. Above ~28 °C (or WBGT ~25 °C) move key 
 cool of the day or shorten them. Dizziness, nausea, headache, chills or goose bumps in the heat:
 stop, cool down, drink. Confusion or collapse: an emergency, cool first and call for help [S40].
 
+**Riding today?** The verdict holds for every sport: red means no hard ride either. Amber can become an easy spin when impact is the
+problem (a sore calf), not when sleep, illness or HRV is. A sore back or knee follows `bike-methodology.md` §8.
+
 ### Morning brief (scheduled, to the phone)
 
 The check-in can run by itself every morning, so the runner wakes up to one line on the phone and

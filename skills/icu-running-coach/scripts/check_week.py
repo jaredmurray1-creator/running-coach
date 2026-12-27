@@ -42,6 +42,16 @@ Checks (references/methodology.md §4, references/sources.md):
     (+10 % when "cautious"); small absolute steps (<= 30 min) are fine at low volume
   - deload rhythm, long-run share, hard days, strength placement, intensity share, rest days
 
+Other sports. Give rides, hikes and swims a "sport" ("Ride", "VirtualRide", "Hike", "Swim", "RockClimbing") besides
+their "type", and "load" when it is known (intervals.icu's for history, an estimate per type otherwise).
+Riding never counts as running volume. As soon as the plan or the last weeks hold another endurance
+sport, an "All sports" part follows (coaching practice, not research, see bike-methodology.md §4-5):
+  - combined load against the highest of the last 3 weeks: OK <= +15 %, WARN to +30 %, FAIL above
+  - weekly riding and the longest ride against the last 6 weeks; the first rides back stay short
+  - long days and hard days next to each other across sports ("planned_back_to_back": true when intended)
+  - full rest days across all sports
+Hard days are counted across all sports in either case. Optional "ride_days" works like "days" for rides.
+
 Output: one line per check, prefixed OK / WARN / FAIL. Exit code 1 if any FAIL.
 """
 import json
@@ -53,6 +63,11 @@ SPIKE_TOLERANCE_KM, SPIKE_TOLERANCE_MIN = 0.3, 3  # rounding slack on the +10 % 
 HARD_TYPES = {"tempo", "threshold", "intervals", "hills", "race"}
 SESSION_TYPES = HARD_TYPES | {"easy", "recovery", "long", "strides", "rest", "cross", "strength"}
 NON_RUN_TYPES = {"rest", "cross", "strength"}
+# estimated load per hour when a session has none (practice; 100 = an hour at threshold)
+LOAD_PER_HOUR = {"recovery": 35, "easy": 50, "long": 50, "strides": 52, "tempo": 65, "threshold": 70, "intervals": 70,
+                 "hills": 68, "race": 80, "cross": 45, "strength": 20, "rest": 0}
+RIDE_BACK_MAX_MIN = 75          # first rides after 6 weeks off the bike
+LONG_DAY_MIN = {"ride": 150, "hike": 180, "swim": 75}
 TP_STATUS = {"completed", "planned"}
 # Rough share of a session spent at X/Z3 or harder when quality_minutes is missing.
 DAY_NAMES = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
@@ -94,6 +109,30 @@ def is_run(w):
     if sport is None and kind not in (None, *SESSION_TYPES, *TP_STATUS):
         sport = kind  # Strava's older "type" field ("Run", "Ride", ...)
     return sport is None or "Run" in str(sport)
+
+
+def sport_of(w):
+    """run | ride | hike | swim | strength | climb | rest | other, from "sport" (or intervals.icu's type)."""
+    if w.get("type") == "rest":
+        return "rest"
+    if is_run(w):
+        return "run"
+    name = str(w.get("sport") or w.get("sport_type") or w.get("type") or "").lower()
+    if name in ("cross", ""):
+        return "other"
+    for key, sport in (("ride", "ride"), ("cycl", "ride"), ("bike", "ride"), ("hike", "hike"), ("walk", "hike"), ("swim", "swim"),
+                       ("climb", "climb"), ("weight", "strength"), ("strength", "strength"), ("run", "run")):
+        if key in name:
+            return sport
+    return "other"
+
+
+def load_of(w):
+    """(load, estimated?)"""
+    if w.get("load") is not None:
+        return float(w["load"]), False
+    kind = w.get("type") if w.get("type") in LOAD_PER_HOUR else "strength" if sport_of(w) == "strength" else "easy"
+    return minutes(w) / 60 * LOAD_PER_HOUR[kind], True
 
 
 def monday(d):
@@ -242,6 +281,95 @@ def spike_checks(data, plan, plan_start, prior, today, report):
         report("OK", "no run is more than 10 % longer than the longest of the previous 30 days")
 
 
+def history_list(data):
+    history = data.get("history", [])
+    if isinstance(history, dict):
+        history = history.get("workouts") or history.get("activities") or []
+    return history
+
+
+def all_sports_checks(data, plan, plan_start, today, role, report):
+    """Combined load, riding progression and long days across sports. Silent for a runner who only runs."""
+    since = plan_start - timedelta(days=42)
+    done = [w for w in history_list(data) if counts_as_done(w, today) and since <= workout_date(w) < plan_start]
+    endurance = ("ride", "hike", "swim")
+    if not any(sport_of(w) in endurance for w in plan + done):
+        return
+    # combined load
+    weeks = {plan_start - timedelta(days=7 * k): 0.0 for k in range(1, 4)}
+    guessed = False
+    for w in done:
+        wk = monday(workout_date(w))
+        if wk in weeks:
+            value, est = load_of(w)
+            weeks[wk] += value
+            guessed = guessed or (est and value > 0)
+    planned = sum(load_of(w)[0] for w in plan)
+    by_sport = defaultdict(float)
+    for w in plan:
+        if sport_of(w) != "rest":
+            by_sport[sport_of(w)] += minutes(w)
+    report("OK", "all sports this week: " + ", ".join(f"{k} {v:.0f} min" for k, v in sorted(by_sport.items(), key=lambda x: -x[1]))
+           + f"; combined load ~{planned:.0f}")
+    ref = max(weeks.values())
+    if ref > 0:
+        change = planned / ref * 100 - 100
+        text = f"combined load {change:+.0f} % vs the highest of the last 3 weeks (~{ref:.0f})" + (", partly estimated" if guessed else "")
+        if role in ("deload", "taper"):
+            report("WARN" if change > -15 else "OK", text + (f"; a {role} week should drop all sports, not only running" if change > -15 else ""))
+        elif change > 30 and planned - ref > 60:
+            report("FAIL", text + "; keep it within about +15 % (hard limit +30 %)")
+        elif change > 15 and planned - ref > 40:
+            report("WARN", text + "; +15 % is the usual ceiling")
+        else:
+            report("OK", text)
+    else:
+        report("WARN", "no load in the last 3 weeks: start with short, easy sessions in every sport")
+    # riding progression
+    rides = [w for w in plan if sport_of(w) == "ride" and w.get("type") != "race"]
+    old = [w for w in done if sport_of(w) == "ride"]
+    if rides:
+        longest = max(minutes(w) for w in rides)
+        if not old:
+            report("WARN" if longest > RIDE_BACK_MAX_MIN else "OK",
+                   f"first riding in 6 weeks: longest ride {longest:.0f} min (start with 30-{RIDE_BACK_MAX_MIN} min, easy)")
+        else:
+            best = max(minutes(w) for w in old)
+            allowed = max(best * 1.2, best + 30)
+            over = longest - allowed
+            report("FAIL" if longest > max(best * 1.5, best + 60) + 5 else "WARN" if over > 5 else "OK",
+                   f"longest ride {longest:.0f} min vs {best:.0f} min in the last 6 weeks (allowed ~{allowed:.0f} min: +20 % or +30 min)")
+            per_week = defaultdict(float)
+            for w in old:
+                per_week[monday(workout_date(w))] += minutes(w)
+            peak, total = max(per_week.values()), sum(minutes(w) for w in rides)
+            if role not in ("deload", "taper"):
+                report("WARN" if total > max(peak * 1.25, peak + 60) else "OK", f"weekly riding {total:.0f} min vs {peak:.0f} min at most in the last 6 weeks")
+        if data.get("ride_days"):
+            allowed_days = {day_key(d) for d in data["ride_days"]}
+            off = sorted({DAY_NAMES[workout_date(w).weekday()] for w in rides} - allowed_days)
+            if off:
+                report("FAIL", f"ride on {', '.join(off)}, which is not one of this week's riding days")
+    # long days next to long or hard days, across sports
+    big, hard = {}, {}
+    for w in plan:
+        sport, d = sport_of(w), workout_date(w)
+        if w.get("type") == "long" or minutes(w) >= LONG_DAY_MIN.get(sport, 10 ** 6):
+            big[d] = sport
+        if w.get("type") in HARD_TYPES:
+            hard[d] = sport
+    for d, sport in sorted(big.items()):
+        for near, label in ((d + timedelta(days=1), "after"), (d - timedelta(days=1), "before")):
+            if near in big and near > d and {sport, big[near]} != {"run"}:
+                planned_pair = data.get("planned_back_to_back")
+                report("OK" if planned_pair else "WARN", f"long {sport} {d} and long {big[near]} {near} are back to back"
+                       + (" (planned)" if planned_pair else "; intended? Say so, or separate them"))
+            if near in hard and near not in big and {sport, hard[near]} != {"run"}:
+                report("WARN", f"long {sport} {d} is the day {'before' if label == 'after' else 'after'} a hard {hard[near]} session")
+    active = {workout_date(w) for w in plan if sport_of(w) not in ("rest", "strength") and w.get("type") != "recovery"}
+    report("WARN" if len(active) > 6 else "OK", f"{7 - len(active)} day(s) without endurance training in any sport")
+
+
 def main(path):
     with open(path) as f:
         data = json.load(f)
@@ -342,8 +470,9 @@ def main(path):
         if (b - a).days == 1:
             report("FAIL", f"hard days back to back: {a} and {b}")
     long_dates = [workout_date(w) for w in plan if w.get("type") == "long"]
-    for ld in long_dates:
-        for hd in hard_dates:
+    run_hard = {workout_date(w) for w in runs if w.get("type") in HARD_TYPES}
+    for ld in [workout_date(w) for w in runs if w.get("type") == "long"]:
+        for hd in sorted(run_hard):
             if abs((ld - hd).days) == 1:
                 report("WARN", f"long run {ld} is next to a hard day {hd}")
 
@@ -370,7 +499,12 @@ def main(path):
     rest_days = 7 - len({workout_date(w) for w in runs})
     report("WARN" if rest_days < 1 else "OK", f"{rest_days} day(s) without running")
 
-    for level, msg in results:
+    split = len(results)
+    all_sports_checks(data, plan, plan_start, today, role, report)
+
+    for i, (level, msg) in enumerate(results):
+        if i == split:
+            print("\nAll sports")
         print(f"{level:<4}  {msg}")
     return 1 if any(level == "FAIL" for level, _ in results) else 0
 

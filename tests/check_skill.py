@@ -40,11 +40,15 @@ for ref in sorted(set(re.findall(r"`(\w[\w-]*\.md)`", text))):
     if ref != "SKILL.md" and not (SKILL / "references" / ref).exists() and ref not in ("athlete-profile.md", "season-plan.md"):
         check(False, f"{ref} mentioned in SKILL.md exists in references/")
 
-defined = set(re.findall(r"^\| (S\d+) ", (SKILL / "references" / "sources.md").read_text(), re.M))
+defined = set()
+for sources in (SKILL / "references").glob("sources*.md"):
+    tags = re.findall(r"^\| ([SB]\d+) ", sources.read_text(), re.M)
+    check(len(tags) == len(set(tags)), f"{sources.name} defines each tag once")
+    defined |= set(tags)
 used = set()
 for f in (SKILL / "references").glob("*.md"):
-    used |= set(re.findall(r"\b(S\d{1,2})\b", f.read_text()))
-check(used <= defined, "every source tag used in references/ is defined in sources.md"
+    used |= set(re.findall(r"\b([SB]\d{1,2})\b", f.read_text()))
+check(used <= defined, "every source tag used in references/ is defined in a sources file"
       + (f" (missing: {sorted(used - defined)})" if used - defined else ""))
 
 plugin = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text())

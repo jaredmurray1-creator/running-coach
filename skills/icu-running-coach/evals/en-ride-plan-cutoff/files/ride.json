@@ -1,0 +1,39 @@
+{
+ "title": "Two-pass ride",
+ "units": "km",
+ "rider_kg": 76,
+ "bike_kg": 9,
+ "gear_kg": 3,
+ "ftp": 230,
+ "temp_c": 31,
+ "time_limit_h": 12,
+ "stop_min_per_hour": 4,
+ "gut_g_per_h": 55,
+ "sections": [
+  {
+   "name": "Valley",
+   "km": 60,
+   "gain_m": 200,
+   "loss_m": 200
+  },
+  {
+   "name": "First pass",
+   "km": 18,
+   "gain_m": 1000,
+   "start_elev_m": 200
+  },
+  {
+   "name": "Descent and rollers",
+   "km": 75,
+   "gain_m": 600,
+   "loss_m": 1200,
+   "start_elev_m": 1200
+  },
+  {
+   "name": "Last climb",
+   "km": 17,
+   "gain_m": 1150,
+   "start_elev_m": 600
+  }
+ ]
+}

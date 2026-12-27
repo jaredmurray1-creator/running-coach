@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: en-bike-no-ftp
+expected_outcome: |
+  Riding by heart rate and effort when there is no FTP. The coach does not invent an FTP or turn heart rate or console watts into one, gives a week of rides by HR and effort using a bike LTHR marked as a placeholder, and offers a test later as a choice.

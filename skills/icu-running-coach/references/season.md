@@ -4,6 +4,11 @@ A season plan is the rough map: one row per week from now to the A race (and its
 phase, role, target volume, long run and the key session. Detailed sessions are still planned one
 or two weeks at a time (Week mode). The map changes when life does, and every change is logged.
 
+For a **long ride** as the goal, use `ride_season.py` and `bike-methodology.md` §5 instead: hours, not kilometres. The priorities (§1), the re-planning
+rules (§5) and the weekly review (§6) apply as written. Keep it as the note `Running coach ride plan` (the markdown export) and
+`Running coach ride plan.json`; the plan page shows running plans only. With a running race and a long ride in the same season, make one the A goal,
+plan that one, and hold the other sport steady.
+
 ## Contents
 1. Races and priorities
 2. Building the plan

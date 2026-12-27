@@ -3,6 +3,19 @@
 All notable changes. Versions follow semver; installed copies update when the version in
 `.claude-plugin/plugin.json` changes.
 
+## 1.1.0
+
+Cycling module. Running behaviour is unchanged for runners who don't ride.
+
+- References: `bike-methodology.md`, `bike-workouts.md`, `bike-analysis.md`, `sources-bike.md` (17 checked entries, [B1]–[B17], with how far each was read).
+- Scripts: `power.py` (zones, FTP, load), `analyze_ride.py` (power, drift, late-ride fade, reps, climbs, power-meter check), `ride_season.py` (weekly hours
+  toward a long ride), `ride_plan.py` (time, power, food and drink by section or GPX).
+- `check_week.py`: an "All sports" part with combined load, riding progression, long and hard days across sports, and rest days. It appears only when the plan or
+  the last 6 weeks hold another endurance sport. Long-run and hard-day neighbours in the running part now look at runs only.
+- `icu_io.py`: `history` keeps every activity's sport and load; `weeks --sport`.
+- `icu_workout.py`: rides by % FTP or bike LTHR, cadence, and `"targets": "none"`.
+- Needs `icu-coach-connector` with cycling support for FTP, power curve and ride events; works from HR and effort without it.
+
 ## 1.0.0
 
 intervals.icu fork of v0.17.1. The coaching logic, rules and scripts are unchanged; the data layer

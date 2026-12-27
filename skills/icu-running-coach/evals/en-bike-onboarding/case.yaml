@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: en-bike-onboarding
+expected_outcome: |
+  The runner adds a riding goal. The coach asks the missing cycling essentials in one compact list (bikes and which record power, longest and recent rides, position trouble, riding days and longest free day, FTP or test if any, which sport has priority), says no FTP is fine and that running zones do not carry over to the bike, and writes no full plan yet.

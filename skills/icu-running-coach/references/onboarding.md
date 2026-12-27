@@ -71,7 +71,11 @@ already answers, and ask the runner to confirm or correct it rather than asking 
    If yes, discuss the setting: gym, home with some equipment (which: kettlebell, dumbbells,
    bands, a step), bodyweight only, or a mix. Also their lifting experience and the time
    available. `strength.md` has templates for each setting.
-7. **Preferences**: what kind of sessions they like or hate, how much structure they want, and
+7. **Cycling**, when they ride or a goal includes it (else skip): which bikes and trainers, and which record power; the
+   bike for the goal event; how long since regular riding, the longest ride in the last 2 years and the last 6 weeks; back, neck,
+   knee, hand or saddle trouble on the bike; days for riding and the longest free day; FTP or a recent test, if any (none is
+   fine); which sport has priority when time is short.
+8. **Preferences**: what kind of sessions they like or hate, how much structure they want, and
    language.
 
 ## 3. Load and assess history: the long view first, then the recent detail
@@ -107,6 +111,11 @@ how you prepared for them, longer breaks or injuries, and what worked and what d
 
 **Recent detail:** the last 8–12 weeks as in Week mode (`icu_list_activities`, and
 `icu_wellness` for HRV/RHR baselines).
+
+**Rides:** the list holds them too. `icu_io.py weeks activities.json --sport ride` feeds `history_summary.py --weeks`. For riders with
+power, `icu_power_curve` for the last 12 months (once per ride type) and `power.py curve` give a floor for the FTP. Before using old power,
+run `analyze_ride.py --all-up` on one hilly ride per season: when the ratio jumps, the meter changed. If past rides look over-scored
+(`bike-methodology.md` §7), CTL from those months is inflated; compare hours instead.
 
 **Terrain:** `icu_list_activities` has `elev_gain_m` and `distance_m` for every run. Take 8–12
 recent runs (a mix: easy, long, quality, a race), write them in the simple shape
@@ -285,6 +294,14 @@ Coach version: 0.16.0
 - Intensity guide: easy by HR cap ≤ 145; quality by pace, HR as a check
 - Power: Garmin wrist power, rFTP ~380 W (intervals.icu); used on hilly runs and for long-run analysis
 - Goal race: flat road
+
+## Cycling (leave out for runners who don't ride)
+- Goal: century ride 2027-09-12, road, finish in 8 h; running has priority until May
+- Bikes: gravel bike (event bike, no power meter) · smart trainer (power) · spin bike (HR only)
+- Zones: FTP 235 W indoor (20-min test 2026-10-28), bike LTHR 157, easy-ride cap 130; not the running values
+- History: longest ride 92 km / 4 h (2025-08); last 6 weeks: 2 rides a week, longest 75 min
+- All-up weight for ride plans: 88 kg · food practised: 50 g/h
+- Position limits: back stiff after 60 min in the drops
 
 ## Health
 - Left Achilles tightness 2025 (resolved); watch calf load

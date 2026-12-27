@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: en-long-ride-review
+expected_outcome: |
+  The coach runs analyze_ride.py on a 4 h 10 ride. It finds a large late-ride fade after a first hour near threshold (about 225 W of a 230 W FTP), most of the ride above the easy cap, and asks about or points to pacing and food before fitness. Next time: same length or slightly shorter, first hour easier, 50-60+ g/h of carbohydrate. No FTP or zone change.
+context:
+  scaffold_script: place-files.sh

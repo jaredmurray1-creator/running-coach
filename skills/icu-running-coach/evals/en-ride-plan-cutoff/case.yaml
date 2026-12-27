@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: en-ride-plan-cutoff
+expected_outcome: |
+  The coach runs ride_plan.py on the course sections and gives a time as a range against a 12 h limit, with power by section, the pace on the final climb and gearing, carbohydrate per hour within what was practised, and drink in the heat. It says the estimate uses typical drag and tyre values and suggests checking on a known climb.
+context:
+  scaffold_script: place-files.sh

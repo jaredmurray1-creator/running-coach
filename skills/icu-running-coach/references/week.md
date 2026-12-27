@@ -56,6 +56,9 @@ or the last session says so; say why. The principles that matter most:
 - Add strength sessions only if the runner chose them (the profile says so, or ask once; see
   `strength.md`). Use their setting (gym, home, bodyweight), placement rules and phase dosage.
 
+**Weeks with riding.** Same steps, one plan (`bike-methodology.md` §3–4). Confirm riding days with the running days (§0). Place the priority sport's key
+sessions first, then the other sport's easy ones, then strength. Rides come from `bike-workouts.md`, in time.
+
 ## 3. Check with the script
 
 Write the plan and history to a JSON file and run:
@@ -69,7 +72,9 @@ A run on another day is a FAIL. History is `icu_io.py history` output (from `icu
 both `minutes` and `km`, whatever the runner's unit, because the volume check compares time.
 Planned workouts are not activities, so they never count as history. Without per-run data, pass weekly
 totals as `history_weeks`; the docstring has the format. Give strength sessions
-`"type": "strength"`.
+`"type": "strength"`. Give rides, swims, hikes and climbing a `"sport"` besides their `"type"` (`{"sport": "VirtualRide", "type": "long", "minutes": 120}`)
+and list riding days as `"ride_days"`; the script then adds an "All sports" part. Set `"planned_back_to_back": true` only when two long days in a row are
+intended.
 
 The output starts with the longest allowed run for the week (it can change mid-week as an old long
 run leaves the 30-day window); put it in the plan's header. Fix every FAIL. For each WARN, either
@@ -124,6 +129,8 @@ workouts on to the runner's watch.
    steps; fix the session, don't drop it. For each run in `workouts.json`, call
    `icu_create_workout` with its `date`, `name` and `description`, and compare the steps and time
    the tool returns with the script's. Never create a run with only prose. See `intervals.md`.
+   Rides go in the same week file with `"sport"` and `"metric": "power"` or `"hr"` (`bike-workouts.md` "Structure format"); pass the output's `type`
+   to the tool as well.
 3. Strength: a `WeightTraining` workout with the session written out in the description, as in
    `strength.md`.
 4. Report what was created (date, title, steps, planned load) and anything that failed. Every

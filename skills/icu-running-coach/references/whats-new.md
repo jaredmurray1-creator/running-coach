@@ -18,6 +18,18 @@ For each version newer than the profile's, oldest first:
 In a scheduled run with nobody to answer, do 1–3, put the proposals into the report as
 questions, and change nothing in the plan.
 
+## 1.1.0
+
+Cycling, next to running. Nothing changes for runners who don't ride.
+- **New**: riding zones, workouts, ride analysis, a season plan toward a long ride, and a ride plan with time, power, food and drink from a course.
+- **One week for both sports**: `check_week.py` now counts load, hard days and rest across everything you do. A big ride no longer passes unseen.
+- **Workouts without targets**: `"targets": "none"` writes steps with their length only.
+- **Needs the connector's cycling update** for FTP, the power curve and ride events; without it, riding works from HR and effort.
+
+**Check after the update**: if the athlete rides or has a riding goal, ask the cycling questions (`onboarding.md` §2, item 7) and add the profile's
+Cycling section after a yes. If past rides were scored with a wrong FTP or no FTP is set, say what that does to CTL (`bike-methodology.md` §7). Re-check
+the current week with every sport included.
+
 ## 1.0.0
 
 This is the intervals.icu fork of the upstream running coach (v0.17.1). The sections below 1.0.0

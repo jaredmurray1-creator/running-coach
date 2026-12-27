@@ -1,0 +1,19 @@
+{
+ "activity": {
+  "id": "i1",
+  "date": "2027-01-30",
+  "type": "Ride",
+  "distance_m": 111000,
+  "moving_s": 15000,
+  "avg_hr": 149,
+  "max_hr": 163,
+  "elev_gain_m": 420,
+  "avg_power": 186,
+  "np": 196,
+  "variability": 1.05,
+  "work_kj": 2790,
+  "load": 303,
+  "ftp": 230
+ },
+ "intervals": []
+}
