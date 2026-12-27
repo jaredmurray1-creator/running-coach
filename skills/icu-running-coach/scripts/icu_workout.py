@@ -39,6 +39,12 @@ Output per run: {date, type: "Run", name, description, workout_text, moving_time
 distance_km, steps}. Pass date, name and description to icu_create_workout. The description is
 the coach's prose, a blank line, then the workout text; intervals.icu reads the step lines.
 
+Rides: "sport": "ride" (outdoor), "indoor_ride" or "gravel_ride" for a session or the whole week, with "metric": "power"
+(% of FTP) or "hr" (% of the bike's LTHR). Give ride steps in minutes or seconds. "cadence": [85, 95] on a step adds
+"85-95rpm". Output type is then Ride, VirtualRide or GravelRide.
+Targets off: "targets": "none" (session, week or --targets none) writes steps with their length only, for athletes who
+don't want intensity alerts on the watch; put the targets in the description. "pct" may then be left out.
+
 Text rules this script follows (see references/intervals.md): "m" means minutes and distances
 use "km"; step lines start with "- "; a block header ending in "Nx" repeats the block; step
 names stay out of the step lines, because digits in a label can be read as a duration.
@@ -50,7 +56,9 @@ import sys
 
 CLASSES = {"warmUp", "active", "rest", "coolDown", "other"}
 METRICS = ("pace", "hr", "power")
-SHARED = ("threshold_pace", "unit", "metric", "lthr")
+SHARED = ("threshold_pace", "unit", "metric", "lthr", "sport", "targets")
+TYPES = {"run": "Run", "trail_run": "TrailRun", "treadmill": "VirtualRun", "ride": "Ride", "indoor_ride": "VirtualRide",
+         "gravel_ride": "GravelRide"}
 
 
 def parse_pace(text):
@@ -65,11 +73,15 @@ def fmt_pace(sec):
     return f"{sec // 60}:{sec % 60:02d}"
 
 
+def is_ride(spec):
+    return "ride" in spec.get("sport", "run")
+
+
 def step_pace(step, spec):
     """Expected seconds per km for a step, or None if it can't be known."""
     if step.get("pace"):
         return parse_pace(step["pace"])
-    if spec["metric"] == "pace" and spec.get("threshold_pace"):
+    if spec["metric"] == "pace" and spec.get("threshold_pace") and step.get("pct"):
         lo, hi = step["pct"]
         return parse_pace(spec["threshold_pace"]) / ((lo + hi) / 200.0)
     return None
@@ -96,11 +108,13 @@ def lengths(step, spec):
     return metres, seconds
 
 
-def check_step(step):
+def check_step(step, targets="absolute"):
     name = step.get("name", "")
     if not 1 <= len(name) <= 100:
         raise ValueError(f"step name must be 1-100 characters: {name!r}")
-    lo, hi = step.get("pct", [None, None])
+    lo, hi = step.get("pct") or [None, None]
+    if targets == "none" and lo is None:
+        lo, hi = 1, 1
     if lo is None or hi is None or lo > hi or lo <= 0:
         raise ValueError(f"step {name!r} needs pct [min, max] with 0 < min <= max")
     cls = step.get("class", "active")
@@ -123,6 +137,8 @@ def length_text(step):
 
 
 def target_text(step, spec, targets):
+    if targets == "none":
+        return ""
     lo, hi = step["pct"]
     metric = spec["metric"]
     if metric == "hr":
@@ -141,28 +157,36 @@ def target_text(step, spec, targets):
 
 
 def build(spec, targets="absolute"):
-    spec.setdefault("metric", "pace")
+    targets = spec.get("targets") or targets
+    if spec.get("sport", "run") not in TYPES:
+        raise ValueError(f"sport must be one of {sorted(TYPES)}")
+    spec.setdefault("metric", "power" if is_ride(spec) else "pace")
+    if is_ride(spec) and spec["metric"] == "pace":
+        raise ValueError("a ride needs metric power or hr, not pace")
     spec.setdefault("unit", "km")
     if spec["metric"] not in METRICS:
         raise ValueError(f"metric must be one of {list(METRICS)}")
     if spec["unit"] not in ("km", "time"):
         raise ValueError("unit must be km or time")
-    if targets not in ("absolute", "percent"):
-        raise ValueError("targets must be absolute or percent")
+    if targets not in ("absolute", "percent", "none"):
+        raise ValueError("targets must be absolute, percent or none")
     if not spec.get("steps"):
-        raise ValueError("a run needs steps: an easy or long run is one step, strides are a repeat")
+        raise ValueError("a ride needs steps: an easy or long ride is one step" if is_ride(spec) else
+                         "a run needs steps: an easy or long run is one step, strides are a repeat")
 
     blocks, total_s, total_m, missing_distance, count = [], 0.0, 0.0, False, 0
 
     def one(step):
         nonlocal missing_distance
-        check_step(step)
+        check_step(step, targets)
         metres, seconds = lengths(step, spec)
         if seconds is None:
             raise ValueError(f"step {step['name']!r} is in km; add \"pace\" to estimate its time")
         if metres is None:
             missing_distance = True
-        return f"- {length_text(step)} {target_text(step, spec, targets)}", metres or 0.0, seconds
+        cadence = "{:g}-{:g}rpm".format(*step["cadence"]) if step.get("cadence") else ""
+        parts = [length_text(step), target_text(step, spec, targets), cadence]
+        return "- " + " ".join(x for x in parts if x), metres or 0.0, seconds
 
     for block in spec["steps"]:
         if "repeat" in block:
@@ -216,7 +240,7 @@ def session(ses, spec, targets):
             raise ValueError("description prose must not contain lines that end in 'Nx' or start with '- ': "
                              "intervals.icu would read them as workout steps")
     description = (prose + "\n\n" if prose else "") + built["workout_text"]
-    return {"date": ses["date"], "type": "Run", "name": ses["title"], "description": description,
+    return {"date": ses["date"], "type": TYPES[spec.get("sport", "run")], "name": ses["title"], "description": description,
             **built}
 
 
@@ -224,7 +248,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("spec")
     ap.add_argument("--out", help="write the result here instead of stdout")
-    ap.add_argument("--targets", choices=("absolute", "percent"), default="absolute")
+    ap.add_argument("--targets", choices=("absolute", "percent", "none"), default="absolute")
     args = ap.parse_args()
     with open(args.spec) as f:
         spec = json.load(f)
@@ -244,7 +268,8 @@ def main():
             head = f"{w['date']} {w['name']}: " if "date" in w else f"wrote {args.out}: "
             print(f"{head}{w['steps']} steps, {round(w['moving_time_s'] / 60)} min, {km} km")
         if "workouts" in result:
-            print(f"wrote {args.out}: {len(result['workouts'])} runs")
+            print(f"wrote {args.out}: {len(result['workouts'])} "
+                  + ("runs" if all("Run" in w["type"] for w in result["workouts"]) else "workouts"))
     else:
         print(text)
 

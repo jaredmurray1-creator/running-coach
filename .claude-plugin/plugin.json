@@ -1,8 +1,8 @@
 {
   "name": "icu-running-coach",
-  "displayName": "Running Coach (intervals.icu)",
-  "version": "1.0.0",
-  "description": "Running coach for Claude, working from intervals.icu (Garmin data in, structured workouts out to the watch): onboarding, weekly and season plans, HRV readiness check-ins, session analysis, reviews, strength and race-day plans, with research-backed load rules. Fork of tomasstankovic/running-coach.",
+  "displayName": "Endurance Coach (intervals.icu)",
+  "version": "1.1.0",
+  "description": "Running and cycling coach for Claude, working from intervals.icu (Garmin data in, structured workouts out to the watch): onboarding, weekly and season plans, HRV readiness check-ins, session analysis, reviews, strength and race-day plans, with research-backed load rules. Fork of tomasstankovic/running-coach.",
   "icon": "./assets/logo.svg",
   "author": {
     "name": "Tomas Stankovic (original); intervals.icu fork",
@@ -11,6 +11,7 @@
   "license": "MIT",
   "keywords": [
     "running",
+    "cycling",
     "training-plan",
     "intervals.icu",
     "garmin",

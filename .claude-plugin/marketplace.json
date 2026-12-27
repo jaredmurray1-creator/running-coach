@@ -3,12 +3,12 @@
   "owner": {
     "name": "intervals.icu fork of Tomas Stankovic's running-coach"
   },
-  "description": "Running Coach for intervals.icu: a running coach skill for Claude that plans, checks, reviews and adapts training from intervals.icu data.",
+  "description": "Endurance Coach for intervals.icu: a running and cycling coach skill for Claude that plans, checks, reviews and adapts training from intervals.icu data.",
   "plugins": [
     {
       "name": "icu-running-coach",
       "source": "./",
-      "description": "Running coach for Claude, working from intervals.icu (Garmin data in, structured workouts out to the watch): onboarding, weekly and season plans, HRV readiness check-ins, session analysis, reviews, strength and race-day plans, with research-backed load rules. Fork of tomasstankovic/running-coach."
+      "description": "Running and cycling coach for Claude, working from intervals.icu (Garmin data in, structured workouts out to the watch): onboarding, weekly and season plans, HRV readiness check-ins, session analysis, reviews, strength and race-day plans, with research-backed load rules. Fork of tomasstankovic/running-coach."
     }
   ]
 }

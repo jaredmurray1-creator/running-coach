@@ -5,7 +5,7 @@ Save a tool result to a file (the JSON the icu_ tool returned), then:
 
   icu_io.py wellness wellness.json   > metrics.json    # -> readiness.py
   icu_io.py history  activities.json > history.json    # -> check_week.py "history"
-  icu_io.py weeks    activities.json > weeks.json      # -> history_summary.py --weeks
+  icu_io.py weeks    activities.json [--sport ride] > weeks.json      # -> history_summary.py --weeks
   icu_io.py fitness  fitness.json [--activities activities.json] > fit.json
                                                        # -> history_summary.py --fitness
   icu_io.py analysis activity.json [--streams streams.json] > analysis.json
@@ -20,6 +20,9 @@ Inputs are the connector's compact shapes (references/intervals.md "Tool outputs
   icu_activity_streams  {"columns": ["t", "dist_m", "hr", "speed", "gap_speed", ...], "rows": [[...]]}
   icu_pace_curve        {"efforts": [{"distance_m", "time_s", "date", "activity_id"}]}
 A file holding only the list (without the wrapping key) is accepted too.
+
+history gives every activity: runs as before; other sports as "type": "cross" with their "sport", so they
+never count as running but do count in check_week.py's "All sports" part. weeks takes --sport ride|hike|swim|all.
 
 Running activities are types Run, TrailRun and VirtualRun (and anything with "Run" in it).
 Location data is never read or written. Standard library only.
@@ -73,11 +76,16 @@ def history(args):
     out = []
     for a in load(args.input, "activities"):
         if not is_run(a):
-            out.append({"date": a["date"][:10], "minutes": round((a.get("moving_s") or 0) / 60),
-                        "km": 0, "type": "cross"})
+            other = {"date": a["date"][:10], "minutes": round((a.get("moving_s") or 0) / 60),
+                     "km": round((a.get("distance_m") or 0) / 1000, 1), "type": "cross", "sport": a.get("type") or "Workout"}
+            if num(a.get("load")) is not None:
+                other["load"] = a["load"]
+            out.append(other)
             continue
         row = {"date": a["date"][:10], "minutes": round((a.get("moving_s") or 0) / 60, 1),
                "km": round((a.get("distance_m") or 0) / 1000, 2)}
+        if num(a.get("load")) is not None:
+            row["load"] = a["load"]
         if a.get("is_race"):
             row["type"] = "race"
         out.append(row)
@@ -89,10 +97,18 @@ def week_start(iso):
     return (d - timedelta(days=d.weekday())).isoformat()
 
 
+def in_sport(a, sport):
+    if sport == "run":
+        return is_run(a)
+    from check_week import sport_of
+    found = sport_of({"sport": a.get("type") or "Workout"})
+    return found in ("run", "ride", "hike", "swim", "other") if sport == "all" else found == sport
+
+
 def weeks(args):
     agg = OrderedDict()
     for a in sorted(load(args.input, "activities"), key=lambda a: a["date"]):
-        if not is_run(a):
+        if not in_sport(a, args.sport):
             continue
         w = agg.setdefault(week_start(a["date"]), {"week_start": week_start(a["date"]),
                                                    "minutes": 0, "km": 0, "long_min": 0})
@@ -195,8 +211,11 @@ def peaks(args):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("wellness", "history", "weeks", "peaks"):
+    for name in ("wellness", "history", "peaks"):
         sub.add_parser(name).add_argument("input")
+    p = sub.add_parser("weeks")
+    p.add_argument("input")
+    p.add_argument("--sport", choices=("run", "ride", "hike", "swim", "all"), default="run")
     p = sub.add_parser("fitness")
     p.add_argument("input")
     p.add_argument("--activities")

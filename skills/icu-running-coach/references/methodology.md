@@ -490,7 +490,7 @@ few % of VO2max goes in 2–4 weeks and ~7–16 % by 3–8 weeks [S59]; rebuild 
 from the day before a key session). Cross-training (bike, elliptical, deep-water running) can
 replace easy runs, or carry fitness through 4–6 weeks of injury; keep the long run and one quality
 run on foot. The trials are short and small, and there is no "1 h on the bike = X min running"
-[S60].
+[S60]. Regular riding has its own rules and a combined load check: `bike-methodology.md`.
 
 **Not proven for amateurs: offer as practice, and say so.** Norwegian-singles sub-threshold weeks
 (cap at 2 sub-threshold sessions with ≤ 3 runs) [S28]; choosing a block's emphasis from the race

@@ -16,13 +16,14 @@ intervals.icu answers 429 (rate limit), wait and retry once later in the convers
 
 | Tool | Use | Notes |
 |---|---|---|
-| `icu_athlete_settings` | run threshold pace, LTHR, max and resting HR, pace and HR zones | threshold pace is in sec/km; zones are given as ranges |
+| `icu_athlete_settings` | run threshold pace, LTHR, max and resting HR, pace and HR zones; `ride`: FTP, indoor FTP, bike LTHR, power and HR zones | threshold pace is in sec/km; zones are upper bounds (power in % of FTP). The top-level values are running's |
 | `icu_fitness` | CTL (fitness), ATL (fatigue), form (CTL - ATL) and ramp rate per day | same model as TrainingPeaks' CTL/ATL/TSB; intervals.icu calls TSB "form" |
 | `icu_wellness` | HRV, resting HR, sleep, sleep score, pulse ox, respiration, stress, VO2 max, weight per day | request 35-60 days and pass the saved JSON through `icu_io.py wellness` to `readiness.py` |
 | `icu_list_activities` | completed activities in a date range | `distance_m`, `moving_s`, `avg_hr`, `load`, `efficiency_factor`, `decoupling`, `elev_gain_m`, `gap_speed`; max ~120 days per call |
 | `icu_get_activity` | one activity with its intervals (work and recovery parts detected by intervals.icu or recorded by the watch) | use for the 1-3 key sessions |
 | `icu_activity_streams` | time series for one activity: time, distance, HR, speed, GAP speed, cadence, power, altitude | never contains location; `resolution` 250-1000 points; only for 1-2 key sessions |
 | `icu_pace_curve` | best efforts by distance (with GAP) | results for `forecast.py`: `icu_io.py peaks` |
+| `icu_power_curve` | best power by duration, 5 s to 4 h, for one ride type | `Ride`, `GravelRide` and `VirtualRide` are separate: call once each, for `power.py curve` |
 | `icu_events` | planned workouts, notes and races in a date range | planned and completed are separate: a completed run is an activity, not an event |
 
 intervals.icu derives its own numbers from the files. Use them, but say where a number comes from:
@@ -50,6 +51,9 @@ python scripts/icu_io.py analysis activity.json --streams streams.json > analysi
 python scripts/icu_io.py peaks pace_curve.json > efforts.json       # forecast.py "results"
 ```
 
+Rides: `analyze_ride.py` and `power.py` read `icu_get_activity`, `icu_activity_streams`, `icu_power_curve` and `icu_athlete_settings` output as returned, without
+converting. `history` carries every sport with its load; `weeks` takes `--sport ride`.
+
 Notes from `icu_notes_list` go to `health_log.py read` as they are (a list of date, title,
 description).
 
@@ -65,6 +69,9 @@ The connector returns compact JSON. Field names are fixed here so the scripts ca
 | `icu_get_activity` | `{"activity": {…as above}, "intervals": [{"type", "label", "group", "start_s", "end_s", "moving_s", "distance_m", "avg_hr", "max_hr", "min_hr", "avg_speed", "gap_speed", "avg_power"}]}` |
 | `icu_activity_streams` | `{"columns": ["t", "dist_m", "hr", "speed", "gap_speed", "cadence", "power", "alt"], "rows": [[…], …]}` |
 | `icu_pace_curve` | `{"efforts": [{"distance_m", "time_s", "date", "activity_id"}]}` |
+| (activities with power) | also `"avg_power", "np", "variability", "work_kj", "ftp"` (the FTP used for its load), `"trainer"`; missing on others |
+| `icu_athlete_settings` | run fields, plus `"ride": {"found", "ftp", "indoor_ftp", "w_prime", "lthr", "max_hr", "power_zones", "power_zone_names", "hr_zones", "hr_zone_names"}` |
+| `icu_power_curve` | `{"type", "efforts": [{"seconds", "watts", "date", "activity_id"}]}` |
 | `icu_events` | `{"events": [{"id", "date", "category", "type", "name", "description", "coach_created", "moving_time_s", "load"}]}` |
 | `icu_notes_list` | `{"notes": [{"id", "date", "title", "description"}]}` |
 
@@ -74,12 +81,14 @@ Speeds are m/s, distances metres, times seconds, dates `YYYY-MM-DD` in the runne
 
 | Tool | Use |
 |---|---|
-| `icu_create_workout` | a planned workout on a date: `date`, `name`, `description` (prose + workout text), `type` (`Run` by default, `WeightTraining` for strength); returns the parsed steps, time and load |
+| `icu_create_workout` | a planned workout on a date: `date`, `name`, `description` (prose + workout text), `type` (`Run` by default, `WeightTraining` for strength, `Ride`, `VirtualRide` or `GravelRide` for rides); returns the parsed steps, time and load |
 | `icu_update_workout` | change a coach-created planned workout: date, name or description |
 | `icu_delete_workout` | remove a coach-created planned workout. Ask first. Refuses anything else |
-| `icu_create_race` | add a race: name, date, distance, priority A, B or C |
+| `icu_create_race` | add a race or a personal event: name, date, distance, priority A, B or C, `type` (rides, hikes; `Workout` for a multi-sport day), description |
 | `icu_note_put` | create or update a calendar note (profile, plan, diary, decisions) |
-| `icu_update_thresholds` | run threshold pace, LTHR, max HR, after the runner agrees (see "Zones") |
+| `icu_update_thresholds` | run threshold pace, LTHR, max HR; with `sport: "ride"` FTP, indoor FTP, bike LTHR, max HR. After the runner agrees (see "Zones"). HR zones stay as set unless `recalc_hr_zones` |
+
+If the `ride` block, `icu_power_curve` or the `sport` option is missing, the connector is older than this skill: work from HR and effort, and tell the athlete that the connector needs its update.
 
 ### Planned runs
 
@@ -125,6 +134,7 @@ coach didn't create (`coach_created` false) or a day that already has a complete
 | `Running coach plan` | the season plan in words (`season.md`) |
 | `Running coach plan.json` | `plan.json` from `season_plan.py`, as the note's text |
 | `Running coach trial log` | entries for the intervals.icu trial, when the runner asked for one |
+| `Running coach ride plan` (+ `.json`) | the long-ride plan from `ride_season.py` |
 | pain and illness notes | `health_log.py note` output, on the day it happened |
 
 Find notes with `icu_notes_list` over the last 120 days. On every update also move the profile

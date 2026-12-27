@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: en-mixed-week
+expected_outcome: |
+  The coach checks a self-made mixed week with check_week.py including the rides. It reports that the 5 h ride is far above the 90 min longest ride and that combined load jumps well over 30 %, and that the Wednesday ride intervals sit next to the Tuesday run intervals. It proposes a week with a long ride of about 2 h, one fewer hard day or separated hard days, and unchanged running, and writes nothing to the calendar.
+context:
+  scaffold_script: place-files.sh

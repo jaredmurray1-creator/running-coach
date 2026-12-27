@@ -1,0 +1,172 @@
+[
+ {
+  "date": "2026-12-29",
+  "minutes": 50,
+  "km": 9,
+  "load": 50
+ },
+ {
+  "date": "2026-12-31",
+  "minutes": 50,
+  "km": 9,
+  "load": 50
+ },
+ {
+  "date": "2027-01-02",
+  "minutes": 50,
+  "km": 9,
+  "load": 50
+ },
+ {
+  "date": "2027-01-03",
+  "minutes": 90,
+  "km": 36,
+  "type": "cross",
+  "sport": "Ride",
+  "load": 78
+ },
+ {
+  "date": "2026-12-30",
+  "minutes": 45,
+  "km": 0,
+  "type": "cross",
+  "sport": "VirtualRide",
+  "load": 35
+ },
+ {
+  "date": "2027-01-05",
+  "minutes": 50,
+  "km": 9,
+  "load": 50
+ },
+ {
+  "date": "2027-01-07",
+  "minutes": 50,
+  "km": 9,
+  "load": 50
+ },
+ {
+  "date": "2027-01-09",
+  "minutes": 50,
+  "km": 9,
+  "load": 50
+ },
+ {
+  "date": "2027-01-10",
+  "minutes": 90,
+  "km": 36,
+  "type": "cross",
+  "sport": "Ride",
+  "load": 78
+ },
+ {
+  "date": "2027-01-06",
+  "minutes": 45,
+  "km": 0,
+  "type": "cross",
+  "sport": "VirtualRide",
+  "load": 35
+ },
+ {
+  "date": "2027-01-12",
+  "minutes": 50,
+  "km": 9,
+  "load": 50
+ },
+ {
+  "date": "2027-01-14",
+  "minutes": 50,
+  "km": 9,
+  "load": 50
+ },
+ {
+  "date": "2027-01-16",
+  "minutes": 50,
+  "km": 9,
+  "load": 50
+ },
+ {
+  "date": "2027-01-17",
+  "minutes": 90,
+  "km": 36,
+  "type": "cross",
+  "sport": "Ride",
+  "load": 78
+ },
+ {
+  "date": "2027-01-13",
+  "minutes": 45,
+  "km": 0,
+  "type": "cross",
+  "sport": "VirtualRide",
+  "load": 35
+ },
+ {
+  "date": "2027-01-19",
+  "minutes": 50,
+  "km": 9,
+  "load": 50
+ },
+ {
+  "date": "2027-01-21",
+  "minutes": 50,
+  "km": 9,
+  "load": 50
+ },
+ {
+  "date": "2027-01-23",
+  "minutes": 50,
+  "km": 9,
+  "load": 50
+ },
+ {
+  "date": "2027-01-24",
+  "minutes": 90,
+  "km": 36,
+  "type": "cross",
+  "sport": "Ride",
+  "load": 78
+ },
+ {
+  "date": "2027-01-20",
+  "minutes": 45,
+  "km": 0,
+  "type": "cross",
+  "sport": "VirtualRide",
+  "load": 35
+ },
+ {
+  "date": "2027-01-26",
+  "minutes": 50,
+  "km": 9,
+  "load": 50
+ },
+ {
+  "date": "2027-01-28",
+  "minutes": 50,
+  "km": 9,
+  "load": 50
+ },
+ {
+  "date": "2027-01-30",
+  "minutes": 50,
+  "km": 9,
+  "load": 50
+ },
+ {
+  "date": "2027-01-31",
+  "minutes": 90,
+  "km": 36,
+  "type": "cross",
+  "sport": "Ride",
+  "load": 78
+ },
+ {
+  "date": "2027-01-27",
+  "minutes": 45,
+  "km": 0,
+  "type": "cross",
+  "sport": "VirtualRide",
+  "load": 35
+ }
+]

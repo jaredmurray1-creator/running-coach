@@ -1,9 +1,9 @@
-# Running Coach for Claude, intervals.icu edition
+# Endurance Coach for Claude, intervals.icu edition
 
 A fork of [tomasstankovic/running-coach](https://github.com/tomasstankovic/running-coach) (v0.17.1)
 that works from [intervals.icu](https://intervals.icu) instead of TrainingPeaks, so it runs in every
 Claude app, web and mobile included. The coaching logic, rules and scripts are the upstream's;
-this fork changes only the data layer. The upstream README is in
+this fork changes the data layer and adds a cycling module. The upstream README is in
 [`docs/archive/README-upstream.md`](docs/archive/README-upstream.md).
 
 ## What it does
@@ -14,6 +14,8 @@ this fork changes only the data layer. The upstream README is in
   illness diary.
 - Writes structured workouts to your intervals.icu calendar after you confirm them; intervals.icu
   sends them on to your Garmin watch.
+- Coaches cycling with the same structure: power, HR or effort zones, ride workouts and analysis, a season plan toward a long ride,
+  and a ride plan from a course. Checks load, hard days and rest across all sports in one week.
 - Keeps your profile, season plan and diary as intervals.icu notes, so you can read them in the
   intervals.icu web app too.
 
@@ -28,7 +30,7 @@ this fork changes only the data layer. The upstream README is in
    ask before running.
 3. **Install the coach**, either way:
    - **Plugin**: Customize > Plugins > Add marketplace, enter this repo (`<owner>/running-coach`),
-     then add "Running Coach (intervals.icu)".
+     then add "Endurance Coach (intervals.icu)".
    - **Skill zip**: turn on code execution (Settings > Capabilities), download
      `icu-running-coach.zip` from the latest release, and upload it in Customize > Skills.
      Re-upload it for each new version.
