@@ -31,7 +31,8 @@ profile's `Setup:` line and don't repeat the explanation later unless they ask.
 
 ## 1. Look for an existing profile first
 
-- **intervals.icu**: `icu_notes_list` for the last 120 days. The profile is the note titled
+- **intervals.icu**: `icu_notes_list` for the last 365 days (pass `oldest` and `newest`; the default is only
+  120 days), with `title_contains` `Running coach`. The profile is the note titled
   `Running coach profile` (keep that exact title in every language, so it can be found). Open it
   with `icu_note_get`.
 - **A working folder**: `running-coach/athlete-profile.md` (read it with the file tools).
@@ -252,7 +253,7 @@ produce `athlete-profile.md` for download and tell them to add it to their Claud
 knowledge (or keep it and paste it in later).
 
 Update the profile at the end of every review, after threshold changes, and when goals change:
-`icu_note_put` on the same note (also set `date` to today, so it stays inside the 120-day search
+`icu_note_put` on the same note (also set `date` to today, so it stays inside the 365-day search
 window). Without intervals.icu, rewrite the file in the folder, or in chat give the updated file. Keep it under ~60 lines; the decision log keeps only the last
 ~8 entries.
 

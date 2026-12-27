@@ -18,6 +18,12 @@ For each version newer than the profile's, oldest first:
 In a scheduled run with nobody to answer, do 1–3, put the proposals into the report as
 questions, and change nothing in the plan.
 
+## 1.1.1
+
+- **Notes from the last year**: the coach now looks back 365 days for its notes (profile, plan, routes), not 120, and knows `Route:` notes.
+
+Checks: none; nothing in the plan, goals or predictions changes.
+
 ## 1.1.0
 
 Cycling, next to running. Nothing changes for runners who don't ride.
