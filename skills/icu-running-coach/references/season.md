@@ -242,7 +242,7 @@ week rows (key sessions, notes) are in the runner's language.
 `running-coach/season-plan.md` next to `plan.json`):
 - intervals.icu: save `season_plan.py export plan.json --format markdown` as a note titled
   `Running coach plan`, and the full `plan.json` as a note titled `Running coach plan.json`
-  (same rules as the profile note: update their date so they stay in the 120-day search
+  (same rules as the profile note: update their date so they stay in the 365-day search
   window). Read `plan.json` back from that note, save it to a file and run the scripts on it.
 - No intervals.icu: `season-plan.md` (the markdown export) plus `plan.json` in the Claude Project knowledge.
 - Show it as an artifact in the conversation when asked ("ukáž mi plán"): render the same

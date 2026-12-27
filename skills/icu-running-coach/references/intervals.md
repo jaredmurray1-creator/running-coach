@@ -135,10 +135,14 @@ coach didn't create (`coach_created` false) or a day that already has a complete
 | `Running coach plan.json` | `plan.json` from `season_plan.py`, as the note's text |
 | `Running coach trial log` | entries for the intervals.icu trial, when the runner asked for one |
 | `Running coach ride plan` (+ `.json`) | the long-ride plan from `ride_season.py` |
+| `Route: <name>` | a course for a goal: distance, climbs, recovery stretches, demands |
 | pain and illness notes | `health_log.py note` output, on the day it happened |
 
-Find notes with `icu_notes_list` over the last 120 days. On every update also move the profile
-and plan notes to today's date, so they stay inside that window. Keep these titles exactly, in
+Find notes with `icu_notes_list` over the last 365 days. Always pass `oldest` (today minus 365 days)
+and `newest` (today): without dates the tool returns only the last 120 days. Use `title_contains`
+(`Running coach`, `Route:`) to keep the result short. On every update also move the profile
+and plan notes to today's date, so they stay inside that window. Before planning toward an event or a
+long ride, look for its `Route:` note. Keep these titles exactly, in
 every language, so they can be found. Ask before the first save.
 
 ## Zones

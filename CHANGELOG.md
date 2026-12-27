@@ -3,6 +3,12 @@
 All notable changes. Versions follow semver; installed copies update when the version in
 `.claude-plugin/plugin.json` changes.
 
+## 1.1.1
+
+- **Notes look-back is 365 days**, up from 120, for the profile, plan and route notes. The coach passes the dates itself, because the connector's
+  default stays at 120 days. The 30-60 day window for the pain and illness diary is unchanged.
+- `Route: <name>` notes (a course for a goal) are listed in `intervals.md` and read before planning toward that event.
+
 ## 1.1.0
 
 Cycling module. Running behaviour is unchanged for runners who don't ride.
